@@ -1,0 +1,56 @@
+package uz.klavish;
+
+final class Layouts {
+    private Layouts() { }
+
+    // 0 - o'zbek lotin, 1 - o'zbek kirill, 2 - rus, 3 - ingliz
+    static final String[][] ROWS = {
+            {"q w e r t y u i o p", "a s d f g h j k l", "z x c v b n m"},
+            {"\u0439 \u0446 \u0443 \u043A \u0435 \u043D \u0433 \u0448 \u045E \u0437 \u0445 \u044A",
+                    "\u0444 \u049B \u0432 \u0430 \u043F \u0440 \u043E \u043B \u0434 \u0436 \u044D \u04B3",
+                    "\u044F \u0447 \u0441 \u043C \u0438 \u0442 \u044C \u0431 \u044E \u0493"},
+            {"\u0439 \u0446 \u0443 \u043A \u0435 \u043D \u0433 \u0448 \u0449 \u0437 \u0445 \u044A",
+                    "\u0444 \u044B \u0432 \u0430 \u043F \u0440 \u043E \u043B \u0434 \u0436 \u044D",
+                    "\u044F \u0447 \u0441 \u043C \u0438 \u0442 \u044C \u0431 \u044E"},
+            {"q w e r t y u i o p", "a s d f g h j k l", "z x c v b n m"},
+    };
+
+    // TinyASR til kodlari. Rus tili uchun model yo'q.
+    static final String[] ASR = {"uz-Latn", "uz-Cyrl", null, "en"};
+
+    static final String[] SYM1 = {
+            "@ # $ _ & - + ( ) /",
+            "* \" ' : ; ! ? \u00AB \u00BB",
+            "\u02BB \u02BC \u20BD \u20AC \u00A3 \u00A5 \u2022"};
+    static final String[] SYM2 = {
+            "[ ] { } # % ^ * + =",
+            "_ \\ | ~ < > ` \u00A2 \u00BF",
+            "\u00B0 \u00A9 \u00AE \u2122 \u00A1 \u00A7 \u00B6"};
+
+    static String[] alts(int lang, String ch) {
+        switch (lang) {
+            case 0:
+                if (ch.equals("o")) return new String[]{"o\u02BB"};
+                if (ch.equals("g")) return new String[]{"g\u02BB"};
+                break;
+            case 1:
+                if (ch.equals("\u0435")) return new String[]{"\u0451"};
+                if (ch.equals("\u0448")) return new String[]{"\u0449"};
+                if (ch.equals("\u0438")) return new String[]{"\u044B"};
+                break;
+            case 2:
+                if (ch.equals("\u0435")) return new String[]{"\u0451"};
+                break;
+            default:
+                break;
+        }
+        return null;
+    }
+
+    static String[] punct(int lang) {
+        if (lang == 0) {
+            return new String[]{",", "?", "!", ":", ";", "-", "'", "\u02BB", "\u02BC", "\""};
+        }
+        return new String[]{",", "?", "!", ":", ";", "-", "'", "\"", "(", ")"};
+    }
+}

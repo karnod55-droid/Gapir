@@ -1,4 +1,4 @@
-name: APK yig'ish
+name: Klavish APK
 on: [push, workflow_dispatch]
 jobs:
   apk:
@@ -17,8 +17,11 @@ jobs:
           CC="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang"
           cd "$RUNNER_TEMP/engine/src"
           SOURCES=$(ls *.c | grep -v '_dump\.c$')
-          "$CC" -O3 -march=armv8.2-a+dotprod -std=c99 -D_GNU_SOURCE -pthread -fPIE -pie \
-            $SOURCES -lm -Wl,-z,max-page-size=16384 -o "$OUT/libtranscribe.so"
+          COMMON="-O3 -std=c99 -D_GNU_SOURCE -pthread -fPIE -pie"
+          # eski telefonlar uchun oddiy variant
+          "$CC" $COMMON -march=armv8-a $SOURCES -lm -Wl,-z,max-page-size=16384 -o "$OUT/libtranscribe.so"
+          # dotprod bor telefonlar uchun tezroq variant
+          "$CC" $COMMON -march=armv8.2-a+dotprod $SOURCES -lm -Wl,-z,max-page-size=16384 -o "$OUT/libtranscribe_dot.so"
       - name: Modelni yuklab olish
         run: |
           mkdir -p app/src/main/assets
@@ -29,5 +32,5 @@ jobs:
       - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: gapir-apk
+          name: klavish-apk
           path: app/build/outputs/apk/debug/app-debug.apk
