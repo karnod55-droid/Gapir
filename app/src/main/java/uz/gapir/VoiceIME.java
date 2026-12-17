@@ -1,30 +1,28 @@
 package uz.gapir;
 
 import android.Manifest;
-import android.accessibilityservice.AccessibilityService;
-import android.content.ClipData;
-import android.content.ClipboardManager;
+import android.inputmethodservice.InputMethodService;
 import android.content.pm.PackageManager;
-import android.graphics.PixelFormat;
 import android.media.AudioFormat;
 import android.media.AudioRecord;
 import android.media.MediaRecorder;
-import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
-import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
-import android.view.WindowManager;
-import android.view.accessibility.AccessibilityEvent;
+import android.view.View;
 import android.view.accessibility.AccessibilityManager;
-import android.view.accessibility.AccessibilityNodeInfo;
+import android.view.inputmethod.InputConnection;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
+import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -36,23 +34,43 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
-public class VoiceService extends AccessibilityService {
+public class VoiceIME extends InputMethodService {
     private static final int RATE = 16000;
     private static final int MAX_BYTES = RATE * 2 * 60; // ko'pi bilan 1 daqiqa
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
-    private Button button;
+    private Button talk;
     private volatile boolean recording;
     private boolean busy;
 
-    @Override
-    protected void onServiceConnected() {
-        button = new Button(this);
-        label("Gapirish");
+    private int dp(int v) {
+        return (int) (v * getResources().getDisplayMetrics().density);
+    }
 
+    private Button key(String label, int weight, Runnable action) {
+        Button b = new Button(this);
+        b.setText(label);
+        b.setContentDescription(label);
+        b.setAllCaps(false);
+        b.setOnClickListener(v -> action.run());
+        b.setLayoutParams(new LinearLayout.LayoutParams(0, dp(56), weight));
+        return b;
+    }
+
+    @Override
+    public View onCreateInputView() {
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dp(8), dp(8), dp(8), dp(8));
+
+        talk = new Button(this);
+        talk.setTextSize(22);
+        label("Gapirish");
+        talk.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(140)));
         // TalkBack yo'q: ushlab turib gapiriladi.
-        button.setOnTouchListener((v, e) -> {
+        talk.setOnTouchListener((v, e) -> {
             if (touchExploration()) return false;
             if (e.getAction() == MotionEvent.ACTION_DOWN) start();
             if (e.getAction() == MotionEvent.ACTION_UP
@@ -60,18 +78,20 @@ public class VoiceService extends AccessibilityService {
             return true;
         });
         // TalkBack bor: bir marta faollashtirish boshlaydi, yana bir marta to'xtatadi.
-        button.setOnClickListener(v -> {
+        talk.setOnClickListener(v -> {
             if (recording) stop(); else start();
         });
+        root.addView(talk);
 
-        WindowManager.LayoutParams p = new WindowManager.LayoutParams(
-                WindowManager.LayoutParams.WRAP_CONTENT,
-                WindowManager.LayoutParams.WRAP_CONTENT,
-                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, // klaviatura va kursor joyida qoladi
-                PixelFormat.TRANSLUCENT);
-        p.gravity = Gravity.END | Gravity.CENTER_VERTICAL;
-        getSystemService(WindowManager.class).addView(button, p);
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.addView(key("O'chirish", 1, () -> sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)));
+        row.addView(key("Probel", 1, () -> sendDownUpKeyEvents(KeyEvent.KEYCODE_SPACE)));
+        row.addView(key("Enter", 1, () -> sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER)));
+        row.addView(key("Boshqa klaviatura", 1, () ->
+                getSystemService(InputMethodManager.class).showInputMethodPicker()));
+        root.addView(row);
+        return root;
     }
 
     private boolean touchExploration() {
@@ -79,8 +99,9 @@ public class VoiceService extends AccessibilityService {
     }
 
     private void label(String s) {
-        button.setText(s);
-        button.setContentDescription(s);
+        if (talk == null) return;
+        talk.setText(s);
+        talk.setContentDescription(s);
     }
 
     private void buzz(int ms) {
@@ -129,8 +150,7 @@ public class VoiceService extends AccessibilityService {
             });
             String text = null;
             try {
-                if (pcm.size() > RATE / 2) text = transcribe(pcm.toByteArray());
-                else text = "";
+                text = pcm.size() > RATE / 2 ? transcribe(pcm.toByteArray()) : "";
             } catch (Exception e) {
                 android.util.Log.e("Gapir", "transcribe", e);
             }
@@ -147,6 +167,18 @@ public class VoiceService extends AccessibilityService {
 
     private void stop() {
         recording = false;
+    }
+
+    private void insert(String text) {
+        InputConnection ic = getCurrentInputConnection();
+        if (ic == null) {
+            toast("Yozish joyi topilmadi");
+            return;
+        }
+        CharSequence before = ic.getTextBeforeCursor(1, 0);
+        boolean space = before != null && before.length() == 1
+                && !Character.isWhitespace(before.charAt(0));
+        ic.commitText(space ? " " + text : text, 1);
     }
 
     private File asset(String name) throws IOException {
@@ -188,7 +220,7 @@ public class VoiceService extends AccessibilityService {
             if (!process.waitFor(90, TimeUnit.SECONDS)) throw new IOException("timeout");
             if (process.exitValue() != 0) throw new IOException("exit " + process.exitValue());
             ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-            try (InputStream in = new java.io.FileInputStream(out)) {
+            try (InputStream in = new FileInputStream(out)) {
                 copy(in, bytes);
             }
             return latin(new String(bytes.toByteArray(), StandardCharsets.UTF_8));
@@ -207,43 +239,15 @@ public class VoiceService extends AccessibilityService {
                 .replaceAll("\\s+", " ").trim();
     }
 
-    private void insert(String text) {
-        AccessibilityNodeInfo node = findFocus(AccessibilityNodeInfo.FOCUS_INPUT);
-        if (node != null && node.isEditable() && !node.isPassword()) {
-            CharSequence current = node.getText();
-            String old = current == null || node.isShowingHintText() ? "" : current.toString();
-            int a = node.getTextSelectionStart();
-            int b = node.getTextSelectionEnd();
-            if (a < 0 || b < 0 || a > old.length() || b > old.length()) a = b = old.length();
-            int from = Math.min(a, b);
-            int to = Math.max(a, b);
-            String piece = from > 0 && !Character.isWhitespace(old.charAt(from - 1)) ? " " + text : text;
-            Bundle args = new Bundle();
-            args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,
-                    old.substring(0, from) + piece + old.substring(to));
-            if (node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)) {
-                Bundle cursor = new Bundle();
-                cursor.putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, from + piece.length());
-                cursor.putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, from + piece.length());
-                node.performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION, cursor);
-                return;
-            }
-        }
-        getSystemService(ClipboardManager.class)
-                .setPrimaryClip(ClipData.newPlainText("Gapir", text));
-        toast("Matn nusxalandi, kerakli joyga qo'ying");
+    @Override
+    public void onFinishInputView(boolean finishingInput) {
+        stop();
+        super.onFinishInputView(finishingInput);
     }
-
-    @Override
-    public void onAccessibilityEvent(AccessibilityEvent event) { }
-
-    @Override
-    public void onInterrupt() { stop(); }
 
     @Override
     public void onDestroy() {
         stop();
-        if (button != null) getSystemService(WindowManager.class).removeView(button);
         worker.shutdown();
         super.onDestroy();
     }

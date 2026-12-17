@@ -9,14 +9,14 @@ Suzuvchi tugma. Gapirasiz, matn kursor turgan joyga yoziladi. Internetsiz ishlay
 
 ## Yoqish
 1. Gapir ilovasini oching, mikrofonga ruxsat bering.
-2. Maxsus imkoniyatlar -> Gapir -> yoqing.
-   Android 13+ "cheklangan sozlama" desa: Sozlamalar -> Ilovalar -> Gapir -> uch nuqta ->
-   "Cheklangan sozlamalarga ruxsat berish".
+2. "Klaviaturani yoqish" -> ro'yxatda Gapir'ni yoqing.
+3. Yozmoqchi bo'lgan joyda "Klaviaturani tanlash" yoki klaviatura tugmasi orqali Gapir'ni tanlang.
 
 ## Ishlatish
-- TalkBacksiz: tugmani ushlab turib gapiring, qo'yib yuboring.
-- TalkBack bilan: tugmani bir marta faollashtiring (ikki marta bosish), gapiring, yana faollashtiring.
-- Bir martada ko'pi bilan 1 daqiqa. Telefon: 64 bitli ARM (taxminan 2018-yildan keyingilar).
+- Katta "Gapirish" tugmasi. TalkBacksiz: ushlab turib gapiring, qo'yib yuboring.
+- TalkBack bilan: bir marta faollashtiring, gapiring, yana faollashtiring.
+- "Boshqa klaviatura" tugmasi Gboard'ga qaytaradi.
+- Bir martada ko'pi bilan 1 daqiqa. Telefon: 64 bitli ARM.
 
 ## Litsenziya
 TinyASR dvigateli va modeli GPL-3.0-or-later. Ilovani tarqatsangiz, kodini ham ochiq qilishingiz kerak.
