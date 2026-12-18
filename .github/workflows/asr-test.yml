@@ -19,8 +19,8 @@ jobs:
           curl -fsL $B/datasets/google/fleurs/resolve/main/data/uz_uz/audio/test.tar.gz -o fl.tgz
           python3 ci/extract.py fl.tgz
           SRC="src/tzf.c src/kernels.c src/fbank.c src/wav.c src/embed.c src/encoder.c src/decoder.c src/vad.c src/transcribe.c"
-          gcc -O2 -std=c99 -pthread -D_GNU_SOURCE -o tx $SRC -lm 2>&1 | grep -i error
-          aarch64-linux-gnu-gcc -O2 -static -std=c99 -pthread -D_GNU_SOURCE -o ta $SRC -lm 2>&1 | grep -i error
+          gcc -O2 -std=c99 -pthread -D_GNU_SOURCE -o tx $SRC -lm 2>&1 | grep -i error || true
+          aarch64-linux-gnu-gcc -O2 -static -std=c99 -pthread -D_GNU_SOURCE -o ta $SRC -lm 2>&1 | grep -i error || true
           ls -l tx ta
           for i in 0 1 2 3; do
             ffmpeg -loglevel error -y -i fl$i.wav -ar 16000 -ac 1 -c:a pcm_s16le c$i.wav
