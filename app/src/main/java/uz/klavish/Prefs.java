@@ -8,32 +8,84 @@ final class Prefs {
 
     static final String[] LANG_IDS = {"uzl", "uzc", "ru", "en"};
     static final String[] LANG_NAMES = {"O\u02BBzbekcha", "\u040E\u0437\u0431\u0435\u043A\u0447\u0430", "\u0420\u0443\u0441\u0441\u043A\u0438\u0439", "English"};
+    static final String[] LANG_KEYS = {"lang_uzl", "lang_uzc", "lang_ru", "lang_en"};
 
-    private static SharedPreferences sp(Context c) {
+    static SharedPreferences sp(Context c) {
         return c.getApplicationContext().getSharedPreferences("klavish", Context.MODE_PRIVATE);
     }
 
-    static int theme(Context c) { return sp(c).getInt("theme", 0); }
+    private static int i(Context c, String k, int d) { return sp(c).getInt(k, d); }
 
-    static void setTheme(Context c, int t) { sp(c).edit().putInt("theme", t).apply(); }
+    private static boolean b(Context c, String k, boolean d) { return sp(c).getBoolean(k, d); }
 
-    static int lang(Context c) { return sp(c).getInt("lang", 0); }
+    private static void put(Context c, String k, int v) { sp(c).edit().putInt(k, v).apply(); }
 
-    static void setLang(Context c, int l) { sp(c).edit().putInt("lang", l).apply(); }
+    private static void put(Context c, String k, boolean v) { sp(c).edit().putBoolean(k, v).apply(); }
 
-    static boolean langOn(Context c, int i) { return sp(c).getBoolean("on_" + LANG_IDS[i], true); }
+    /** Hamma sozlamalarning qisqa izi: o'zgarsa klaviatura qayta quriladi. */
+    static String signature(Context c) { return sp(c).getAll().toString(); }
 
-    static void setLangOn(Context c, int i, boolean on) {
-        sp(c).edit().putBoolean("on_" + LANG_IDS[i], on).apply();
+    static int theme(Context c) { return i(c, "theme", 0); }
+    static void setTheme(Context c, int t) { put(c, "theme", t); }
+
+    static int lang(Context c) { return i(c, "lang", 0); }
+    static void setLang(Context c, int l) { put(c, "lang", l); }
+
+    static boolean langOn(Context c, int idx) { return b(c, "on_" + LANG_IDS[idx], true); }
+    static void setLangOn(Context c, int idx, boolean on) { put(c, "on_" + LANG_IDS[idx], on); }
+
+    static int langCount(Context c) {
+        int n = 0;
+        for (int k = 0; k < LANG_IDS.length; k++) if (langOn(c, k)) n++;
+        return n;
     }
 
-    static int langMask(Context c) {
-        int m = 0;
-        for (int i = 0; i < LANG_IDS.length; i++) if (langOn(c, i)) m |= 1 << i;
-        return m;
-    }
+    static boolean vib(Context c) { return b(c, "vib", true); }
+    static void setVib(Context c, boolean v) { put(c, "vib", v); }
 
-    static boolean haptic(Context c) { return sp(c).getBoolean("haptic", true); }
+    static int vibStrength(Context c) { return i(c, "vibStr", 5); }
+    static void setVibStrength(Context c, int v) { put(c, "vibStr", v); }
 
-    static void setHaptic(Context c, boolean v) { sp(c).edit().putBoolean("haptic", v).apply(); }
+    static boolean sound(Context c) { return b(c, "sound", false); }
+    static void setSound(Context c, boolean v) { put(c, "sound", v); }
+
+    static int soundVol(Context c) { return i(c, "soundVol", 50); }
+    static void setSoundVol(Context c, int v) { put(c, "soundVol", v); }
+
+    static int keySize(Context c) { return i(c, "keySize", 115); }
+    static void setKeySize(Context c, int v) { put(c, "keySize", v); }
+
+    static int height(Context c) { return i(c, "height", 100); }
+    static void setHeight(Context c, int v) { put(c, "height", v); }
+
+    static boolean numRow(Context c) { return b(c, "numRow", true); }
+    static void setNumRow(Context c, boolean v) { put(c, "numRow", v); }
+
+    static boolean preview(Context c) { return b(c, "preview", true); }
+    static void setPreview(Context c, boolean v) { put(c, "preview", v); }
+
+    static boolean autoCap(Context c) { return b(c, "autoCap", true); }
+    static void setAutoCap(Context c, boolean v) { put(c, "autoCap", v); }
+
+    static boolean dblSpace(Context c) { return b(c, "dblSpace", true); }
+    static void setDblSpace(Context c, boolean v) { put(c, "dblSpace", v); }
+
+    static boolean spaceSwipe(Context c) { return b(c, "spaceSwipe", true); }
+    static void setSpaceSwipe(Context c, boolean v) { put(c, "spaceSwipe", v); }
+
+    static boolean clipOn(Context c) { return b(c, "clipOn", true); }
+    static void setClipOn(Context c, boolean v) { put(c, "clipOn", v); }
+
+    static int longDelay(Context c) { return i(c, "longDelay", 350); }
+    static void setLongDelay(Context c, int v) { put(c, "longDelay", v); }
+
+    static boolean mic(Context c) { return b(c, "mic", true); }
+    static void setMic(Context c, boolean v) { put(c, "mic", v); }
+
+    static boolean spaceBefore(Context c) { return b(c, "spaceBefore", true); }
+    static void setSpaceBefore(Context c, boolean v) { put(c, "spaceBefore", v); }
+
+    /** 0 tizim, 1 inglizcha, 2 o'zbekcha, 3 ruscha */
+    static int uiLang(Context c) { return i(c, "uiLang", 0); }
+    static void setUiLang(Context c, int v) { put(c, "uiLang", v); }
 }

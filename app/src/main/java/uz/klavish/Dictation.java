@@ -58,7 +58,7 @@ final class Dictation {
         listener.onState(s);
     }
 
-    void start(final String code) {
+    void start(final String model, final String code) {
         if (state != IDLE) return;
         int min = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO,
                 AudioFormat.ENCODING_PCM_16BIT);
@@ -67,19 +67,19 @@ final class Dictation {
             rec = new AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, RATE,
                     AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, Math.max(min, RATE));
         } catch (Exception e) {
-            listener.onError("Mikrofon ochilmadi");
+            listener.onError(S.g(ctx, "micfail"));
             return;
         }
         if (rec.getState() != AudioRecord.STATE_INITIALIZED) {
             rec.release();
-            listener.onError("Mikrofon ochilmadi");
+            listener.onError(S.g(ctx, "micfail"));
             return;
         }
         cancelled = false;
         recording = true;
         rec.startRecording();
         set(LISTENING);
-        worker.execute(() -> run(rec, code));
+        worker.execute(() -> run(rec, model, code));
     }
 
     void stop() { recording = false; }
@@ -94,7 +94,7 @@ final class Dictation {
         worker.shutdown();
     }
 
-    private void run(AudioRecord rec, String code) {
+    private void run(AudioRecord rec, String model, String code) {
         ByteArrayOutputStream pcm = new ByteArrayOutputStream();
         byte[] chunk = new byte[3200];
         while (recording && pcm.size() < MAX_BYTES) {
@@ -111,7 +111,7 @@ final class Dictation {
             final boolean quiet = cancelled;
             main.post(() -> {
                 set(IDLE);
-                if (!quiet) listener.onError("Ovoz eshitilmadi");
+                if (!quiet) listener.onError(S.g(ctx, "nospeech"));
             });
             return;
         }
@@ -119,10 +119,10 @@ final class Dictation {
         String text = null;
         String err = null;
         try {
-            text = transcribe(pcm.toByteArray(), code);
+            text = transcribe(pcm.toByteArray(), model, code);
         } catch (Exception e) {
             Log.e("Klavish", "transcribe", e);
-            err = "Xatolik: " + e.getMessage();
+            err = S.g(ctx, "err") + ": " + e.getMessage();
         }
         final String t = text;
         final String er = err;
@@ -167,7 +167,7 @@ final class Dictation {
         return dir + "/libtranscribe.so";
     }
 
-    private String transcribe(byte[] pcm, String code) throws Exception {
+    private String transcribe(byte[] pcm, String model, String code) throws Exception {
         File wav = new File(ctx.getCacheDir(), "speech.wav");
         File out = new File(ctx.getCacheDir(), "text.txt");
         ByteBuffer h = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN);
@@ -180,7 +180,7 @@ final class Dictation {
             o.write(pcm);
         }
         ProcessBuilder pb = new ProcessBuilder(binary(),
-                asset("uz.tzf").getPath(), wav.getPath(), code, "4",
+                asset(model).getPath(), wav.getPath(), code, "4",
                 "--vad", asset("silero_vad.onnx").getPath());
         pb.redirectOutput(out);
         pb.redirectError(new File(ctx.getCacheDir(), "error.txt"));

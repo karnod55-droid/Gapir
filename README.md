@@ -12,7 +12,7 @@ Dasturchi: karnod, https://t.me/karnod55
 4. Palitra tugmasi mavzuni almashtiradi. Harfni uzoq bosib qo'shimcha belgilarni (oʻ, gʻ, ё...) olasiz.
 5. TalkBack bilan ham ishlaydi: tugmalar ikki marta bosish bilan faollashadi.
 
-Ovozli yozish: o'zbekcha (lotin, kirill) va inglizcha. Ruscha ovozli yozish hozircha yo'q.
+Ovozli yozish: o'zbekcha (lotin, kirill) va inglizcha. Ovozli yozish: o'zbekcha (lotin, kirill), ruscha va inglizcha.
 
 ## Litsenziya
 TinyASR dvigateli va modeli GPL-3.0-or-later. Ilovani tarqatsangiz, kodini ham ochiq qilishingiz kerak.

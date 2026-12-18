@@ -22,12 +22,32 @@ jobs:
           "$CC" $COMMON -march=armv8-a $SOURCES -lm -Wl,-z,max-page-size=16384 -o "$OUT/libtranscribe.so"
           # dotprod bor telefonlar uchun tezroq variant
           "$CC" $COMMON -march=armv8.2-a+dotprod $SOURCES -lm -Wl,-z,max-page-size=16384 -o "$OUT/libtranscribe_dot.so"
-      - name: Modelni yuklab olish
+      - name: Modellarni yuklab olish
         run: |
           mkdir -p app/src/main/assets
-          for f in uz.tzf silero_vad.onnx; do
-            curl -fL --retry 3 -o "app/src/main/assets/$f" \
-              "https://huggingface.co/inspirebek/tinyasr-uz-c99-model/resolve/main/$f"
+          curl -fL --retry 3 -o app/src/main/assets/uz.tzf \
+            "https://huggingface.co/inspirebek/tinyasr-uz-c99-model/resolve/main/uz.tzf"
+          curl -fL --retry 3 -o app/src/main/assets/silero_vad.onnx \
+            "https://huggingface.co/inspirebek/tinyasr-uz-c99-model/resolve/main/silero_vad.onnx"
+          curl -fL --retry 3 -o app/src/main/assets/en-ru-uk.tzf \
+            "https://huggingface.co/LifeAi-dev/tinyasr/resolve/main/en-ru-uk.tzf"
+          ls -l app/src/main/assets
+      - name: Rus va ingliz modelini sinash (faqat log)
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq espeak-ng ffmpeg
+          cd "$RUNNER_TEMP/engine"
+          make build/transcribe build/tzf_dump CFLAGS="-O2 -std=c99 -pthread -D_GNU_SOURCE" 2>&1 | tail -5
+          M="$GITHUB_WORKSPACE/app/src/main/assets"
+          echo "=== MODEL INFO"
+          build/tzf_dump "$M/en-ru-uk.tzf" --cfg 2>&1 | head -60
+          espeak-ng -v ru -s 135 "Здравствуйте, как у вас дела? Сегодня очень хорошая погода." -w "$RUNNER_TEMP/ru.wav"
+          espeak-ng -v en-us -s 135 "Hello, how are you today? The weather is very nice." -w "$RUNNER_TEMP/en.wav"
+          for L in ru en; do ffmpeg -loglevel error -y -i "$RUNNER_TEMP/$L.wav" -ar 16000 -ac 1 "$RUNNER_TEMP/${L}16.wav"; done
+          for L in ru en; do
+            echo "=== TRANSCRIBE $L"
+            build/transcribe "$M/en-ru-uk.tzf" "$RUNNER_TEMP/${L}16.wav" $L 4 --vad "$M/silero_vad.onnx" 2>&1 | head -20
           done
       - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
