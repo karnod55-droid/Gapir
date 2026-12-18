@@ -305,11 +305,31 @@ public class KlavishIME extends InputMethodService {
 
     private void bind(KeyView k, Runnable tap, Runnable longTap, String[] alts, boolean letters,
                       boolean repeat, boolean previewable, boolean swipe) {
-        k.setOnClickListener(v -> tap.run());
-        k.setOnTouchListener(new KeyTouch(tap, longTap, alts, letters, repeat, previewable, swipe));
+        k.setOnClickListener(v -> {
+            if (recentAct(v)) return; // TalkBack qo'yib yuborishda allaqachon yozgan bo'lsa, ikki marta yozmaymiz
+            markAct(v);
+            tap.run();
+        });
+        KeyTouch kt = new KeyTouch(tap, longTap, alts, letters, repeat, previewable, swipe);
+        k.setOnTouchListener(kt);
+        k.setOnHoverListener(kt);
     }
 
-    private final class KeyTouch implements View.OnTouchListener {
+    // TalkBack: barmoq ustida yurganda tugma o'qiladi va kattalashadi, qo'yib yuborilganda yoziladi.
+    private View lastActView;
+    private long lastActTime;
+    private Runnable hoverPending;
+
+    private boolean recentAct(View v) {
+        return touchExploration() && v == lastActView && SystemClock.uptimeMillis() - lastActTime < 350;
+    }
+
+    private void markAct(View v) {
+        lastActView = v;
+        lastActTime = SystemClock.uptimeMillis();
+    }
+
+    private final class KeyTouch implements View.OnTouchListener, View.OnHoverListener {
         final Runnable tap, longTap;
         final String[] alts;
         final boolean letters, repeat, previewable, swipe;
@@ -342,8 +362,40 @@ public class KlavishIME extends InputMethodService {
         }
 
         @Override
+        public boolean onHover(View v, MotionEvent e) {
+            if (!touchExploration()) return false;
+            switch (e.getActionMasked()) {
+                case MotionEvent.ACTION_HOVER_ENTER:
+                    if (hoverPending != null) {
+                        main.removeCallbacks(hoverPending);
+                        hoverPending = null;
+                    }
+                    keyView = v;
+                    hidePreview();
+                    showPreview();
+                    break;
+                case MotionEvent.ACTION_HOVER_EXIT:
+                    hidePreview();
+                    // boshqa tugmaga o'tilsa HOVER_ENTER shu zahoti keladi va bu bekor bo'ladi;
+                    // aks holda barmoq ko'tarilgan: tugma yoziladi
+                    final View key = v;
+                    hoverPending = () -> {
+                        hoverPending = null;
+                        if (recentAct(key)) return;
+                        markAct(key);
+                        feedback();
+                        tap.run();
+                    };
+                    main.post(hoverPending);
+                    break;
+                default:
+                    break;
+            }
+            return false; // TalkBack tugmani o'zi o'qib beradi
+        }
+
+        @Override
         public boolean onTouch(View v, MotionEvent e) {
-            if (touchExploration()) return false;
             switch (e.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
                     keyView = v;
@@ -399,7 +451,10 @@ public class KlavishIME extends InputMethodService {
                     if (letters) typeLetter(s); else typeText(s);
                 }
             } else if (up && !fired) {
-                tap.run();
+                if (!recentAct(keyView)) {
+                    markAct(keyView);
+                    tap.run();
+                }
             }
         }
 
