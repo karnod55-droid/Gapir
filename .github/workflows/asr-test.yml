@@ -22,12 +22,13 @@ jobs:
           gcc -O2 -std=c99 -pthread -D_GNU_SOURCE -o tx $SRC -lm 2>&1 | grep -i error || true
           aarch64-linux-gnu-gcc -O2 -static -std=c99 -pthread -D_GNU_SOURCE -o ta $SRC -lm 2>&1 | grep -i error || true
           ls -l tx ta
-          for i in 0 1 2 3; do
-            ffmpeg -loglevel error -y -i fl$i.wav -ar 16000 -ac 1 -c:a pcm_s16le c$i.wav
-            for g in 1 0.05; do
-              python3 ci/scale.py c$i.wav g$i.wav $g
-              echo "== clip $i gain $g vad"; ./tx m/uz.tzf g$i.wav uz-Latn 4 --vad m/vad.onnx 2>&1 | head -c 300
-              echo "== clip $i gain $g novad"; ./tx m/uz.tzf g$i.wav uz-Latn 4 2>&1 | head -c 300
-            done
+          sudo apt-get install -y -qq clang lld 2>&1 | tail -1
+          ffmpeg -loglevel error -y -i fl0.wav -ar 16000 -ac 1 -c:a pcm_s16le c0.wav
+          CL="clang --target=aarch64-linux-gnu --sysroot=/usr/aarch64-linux-gnu --gcc-toolchain=/usr -O3 -std=c99 -D_GNU_SOURCE -pthread -static -fuse-ld=lld"
+          $CL -march=armv8-a -o tcg $SRC -lm 2>&1 | grep -i error || true
+          $CL -march=armv8.2-a+dotprod -o tcd $SRC -lm 2>&1 | grep -i error || true
+          aarch64-linux-gnu-gcc -O3 -static -march=armv8.2-a+dotprod -std=c99 -pthread -D_GNU_SOURCE -o tgd $SRC -lm 2>&1 | grep -i error || true
+          ls -l tcg tcd tgd
+          for b in tcg tcd tgd; do
+            echo "== $b generic cpu"; qemu-aarch64 -cpu max ./$b m/uz.tzf c0.wav uz-Latn 4 --vad m/vad.onnx 2>&1 | head -c 300
           done
-          echo "== ARM qemu clip 0"; time qemu-aarch64 ./ta m/uz.tzf c0.wav uz-Latn 4 --vad m/vad.onnx 2>&1 | head -c 300
