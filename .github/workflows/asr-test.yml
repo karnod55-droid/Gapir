@@ -19,7 +19,10 @@ jobs:
           mk() { ffmpeg -loglevel error -y -i $1 -ar 16000 -ac 1 -f s16le $2.raw; python3 -c "import wave; d=open('$2.raw','rb').read(); w=wave.open('$2.wav','wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000); w.writeframes(d); w.close(); print('$2', len(d))"; }
           mk jfk.flac jfk16
           mk ru.wav ru16
-          ls -la testdata assets | head -40
-          grep -n "transcribe" tests/transcribe_check.py | head -20
+          sed -n 14,32p tests/transcribe_check.py
+          cat testdata/*.jsonl | head -c 700
+          grep -n "getenv" src/*.c | head
           make build/transcribe 2>&1 | tail -1
-          for w in $(find testdata assets -name "*.wav" | head -3); do echo "@@ $w"; for m in uz ru; do ./build/transcribe m/$m.tzf $w uz-Latn 4 2>&1 | head -5; done; done
+          for L in en ru; do echo "@@ $L"; ./build/transcribe m/ru.tzf jfk16.wav $L 4 --tokens 2>&1 | head -8; done
+          echo "@@ scalar"; TZF_NO_AVX2=1 ./build/transcribe m/ru.tzf jfk16.wav en 4 2>&1 | head -3
+          echo "@@ no vad flag? voiced"; grep -n "voiced\[" src/transcribe.c | head -12; grep -n "have_vad" src/transcribe.c | head -12
