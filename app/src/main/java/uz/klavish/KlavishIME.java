@@ -540,6 +540,26 @@ public class KlavishIME extends InputMethodService {
         bar.addView(toolIcon(R.drawable.ic_paste, str("clipboard"), v -> showClipboard()));
         bar.addView(toolIcon(R.drawable.ic_palette, str("theme"), v -> showThemes()));
         bar.addView(toolIcon(R.drawable.ic_settings, str("settings"), v -> openSettings()));
+        final TextView sh = new TextView(this);
+        sh.setText("Sh");
+        sh.setTextSize(15);
+        sh.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        sh.setGravity(Gravity.CENTER);
+        sh.setContentDescription(str("d_on"));
+        sh.setLayoutParams(new LinearLayout.LayoutParams(dp(44), dp(44)));
+        final Runnable paintSh = () -> {
+            boolean on = Prefs.dialect(this);
+            sh.setTextColor(on ? theme.accentOn : theme.text);
+            sh.setBackground(ovalBg(on ? theme.accent : Color.TRANSPARENT, theme.special));
+            sh.setAlpha(on ? 1f : 0.7f);
+        };
+        paintSh.run();
+        sh.setOnClickListener(v -> {
+            Prefs.setDialect(this, !Prefs.dialect(this));
+            paintSh.run();
+            toast(str("d_on") + ": " + (Prefs.dialect(this) ? "ON" : "OFF"));
+        });
+        bar.addView(sh);
 
         status = new TextView(this);
         status.setTextColor(theme.text);
