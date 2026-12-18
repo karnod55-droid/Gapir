@@ -18,7 +18,11 @@ jobs:
           ls -l m
           espeak-ng -v ru -s 130 -a 150 "Здравствуйте, как у вас дела? Сегодня очень хорошая погода, и мы идём гулять в парк." -w ru.wav
           espeak-ng -v en-us -s 130 -a 150 "Hello, how are you today? The weather is very nice and we are going for a walk in the park." -w en.wav
-          for L in ru en; do ffmpeg -loglevel error -y -i $L.wav -ar 16000 -ac 1 -sample_fmt s16 ${L}16.wav; ffprobe -v error -show_entries format=duration -of csv=p=0 ${L}16.wav; done
+          for L in ru en; do
+            ffmpeg -loglevel error -y -i $L.wav -ar 16000 -ac 1 -f s16le $L.raw
+            python3 -c "import wave,sys; d=open('$L.raw','rb').read(); w=wave.open('${L}16.wav','wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000); w.writeframes(d); w.close(); print('$L bytes', len(d))"
+            xxd ${L}16.wav | head -3
+          done
           run() { echo "### $*"; "$@" 2>&1 | head -15; echo "exit=${PIPESTATUS[0]}"; }
           run build/transcribe m/ru.tzf ru16.wav ru 4
           run build/transcribe m/ru.tzf ru16.wav ru 4 --vad m/vad.onnx
