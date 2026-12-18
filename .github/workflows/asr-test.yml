@@ -23,5 +23,7 @@ jobs:
             python3 -c "import wave,sys; d=open('$L.raw','rb').read(); w=wave.open('${L}16.wav','wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000); w.writeframes(d); w.close(); print('$L bytes', len(d))"
             xxd ${L}16.wav | head -3
           done
-          echo "@@@ usage"; build/transcribe 2>&1 | head -20; echo "exit=$?"
-          echo "@@@ grep"; grep -n "argv\|argc\|printf\|fputs\|puts(\|usage\|stream\|words" src/transcribe.c | head -120
+          echo "@@@ src"; sed -n '1060,1128p;1276,1330p' src/transcribe.c
+          echo "@@@ tokens"; build/transcribe m/uz.tzf jfk16.wav en 4 --tokens 2>&1 | head -20; echo "rc=${PIPESTATUS[0]}"
+          echo "@@@ tokens ru"; build/transcribe m/ru.tzf jfk16.wav en 1 --tokens 2>&1 | head -20; echo "rc=${PIPESTATUS[0]}"
+          echo "@@@ defaultflags"; make clean >/dev/null 2>&1; make build/transcribe 2>&1 | tail -3; build/transcribe m/ru.tzf jfk16.wav en 4 2>&1 | head; echo "rc=${PIPESTATUS[0]}"
