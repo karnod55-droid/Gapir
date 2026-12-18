@@ -1,0 +1,29 @@
+name: ASR sinov
+on: workflow_dispatch
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq espeak-ng ffmpeg
+          git clone --depth 1 https://huggingface.co/inspirebek/tinyasr-uz-c99 engine
+          cd engine
+          make build/transcribe CFLAGS="-O2 -std=c99 -pthread -D_GNU_SOURCE" 2>&1 | tail -3
+          mkdir m
+          B=https://huggingface.co
+          curl -fsL -o m/ru.tzf $B/LifeAi-dev/tinyasr/resolve/main/en-ru-uk.tzf
+          curl -fsL -o m/uz.tzf $B/inspirebek/tinyasr-uz-c99-model/resolve/main/uz.tzf
+          curl -fsL -o m/vad.onnx $B/inspirebek/tinyasr-uz-c99-model/resolve/main/silero_vad.onnx
+          ls -l m
+          espeak-ng -v ru -s 130 -a 150 "Здравствуйте, как у вас дела? Сегодня очень хорошая погода, и мы идём гулять в парк." -w ru.wav
+          espeak-ng -v en-us -s 130 -a 150 "Hello, how are you today? The weather is very nice and we are going for a walk in the park." -w en.wav
+          for L in ru en; do ffmpeg -loglevel error -y -i $L.wav -ar 16000 -ac 1 -sample_fmt s16 ${L}16.wav; ffprobe -v error -show_entries format=duration -of csv=p=0 ${L}16.wav; done
+          run() { echo "### $*"; "$@" 2>&1 | head -15; echo "exit=${PIPESTATUS[0]}"; }
+          run build/transcribe m/ru.tzf ru16.wav ru 4
+          run build/transcribe m/ru.tzf ru16.wav ru 4 --vad m/vad.onnx
+          run build/transcribe m/ru.tzf ru16.wav ru 4 --words
+          run build/transcribe m/ru.tzf en16.wav en 4
+          run build/transcribe m/uz.tzf en16.wav en 4
+          run build/transcribe m/uz.tzf en16.wav en 4 --vad m/vad.onnx
+          ls testdata 2>&1 | head; ls -l testdata/test 2>&1 | head -3
