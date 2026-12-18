@@ -19,6 +19,8 @@ import java.io.OutputStream;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -119,7 +121,12 @@ final class Dictation {
         String text = null;
         String err = null;
         try {
-            text = transcribe(pcm.toByteArray(), model, code);
+            byte[] audio = normalize(pcm.toByteArray());
+            text = transcribe(audio, model, code);
+            if (text.isEmpty()) {
+                err = S.g(ctx, "nospeech") + " (" + info + ")";
+                text = null;
+            }
         } catch (Exception e) {
             Log.e("Klavish", "transcribe", e);
             err = S.g(ctx, "err") + ": " + e.getMessage();
@@ -132,6 +139,26 @@ final class Dictation {
             if (er != null) listener.onError(er);
             else listener.onText(t);
         });
+    }
+
+    /** Oxirgi urinish haqida qisqa ma'lumot (xato bo'lsa ekranda ko'rsatiladi). */
+    private volatile String info = "";
+
+    /** Mikrofon past ovozli bo'lsa, ovozni ko'taradi (eng baland nuqta ~70% gacha). */
+    private byte[] normalize(byte[] pcm) {
+        ByteBuffer b = ByteBuffer.wrap(pcm).order(ByteOrder.LITTLE_ENDIAN);
+        int n = pcm.length / 2, peak = 0;
+        for (int i = 0; i < n; i++) peak = Math.max(peak, Math.abs(b.getShort(i * 2)));
+        info = (n / RATE) + "s, peak " + peak;
+        if (peak < 30 || peak > 20000) return pcm;
+        float gain = Math.min(40f, 23000f / peak);
+        if (gain < 1.2f) return pcm;
+        for (int i = 0; i < n; i++) {
+            int v = Math.round(b.getShort(i * 2) * gain);
+            b.putShort(i * 2, (short) Math.max(-32768, Math.min(32767, v)));
+        }
+        info += ", x" + Math.round(gain);
+        return pcm;
     }
 
     private File asset(String name) throws IOException {
@@ -179,27 +206,56 @@ final class Dictation {
             o.write(h.array());
             o.write(pcm);
         }
-        ProcessBuilder pb = new ProcessBuilder(binary(),
-                asset(model).getPath(), wav.getPath(), code, "4",
-                "--vad", asset("silero_vad.onnx").getPath());
-        pb.redirectOutput(out);
-        pb.redirectError(new File(ctx.getCacheDir(), "error.txt"));
-        Process process = pb.start();
         try {
-            if (!process.waitFor(90, TimeUnit.SECONDS)) throw new IOException("vaqt tugadi");
-            if (process.exitValue() != 0) throw new IOException("dvigatel xatosi " + process.exitValue());
-            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-            try (InputStream in = new FileInputStream(out)) {
-                copy(in, bytes);
-            }
-            String s = new String(bytes.toByteArray(), StandardCharsets.UTF_8);
+            String s = engine(wav, out, model, code, true);
+            if (s.isEmpty()) s = engine(wav, out, model, code, false);
             if (code.equals("uz-Latn")) s = latin(s);
             s = Dialect.apply(ctx, s, code);
             return s.replaceAll("\\s+", " ").trim();
         } finally {
-            process.destroy();
             wav.delete();
             out.delete();
+        }
+    }
+
+    private String engine(File wav, File out, String model, String code, boolean vad) throws Exception {
+        List<String> cmd = new ArrayList<>();
+        cmd.add(binary());
+        cmd.add(asset(model).getPath());
+        cmd.add(wav.getPath());
+        cmd.add(code);
+        cmd.add("4");
+        if (vad) {
+            cmd.add("--vad");
+            cmd.add(asset("silero_vad.onnx").getPath());
+        }
+        File errFile = new File(ctx.getCacheDir(), "error.txt");
+        ProcessBuilder pb = new ProcessBuilder(cmd);
+        pb.redirectOutput(out);
+        pb.redirectError(errFile);
+        Process process = pb.start();
+        try {
+            if (!process.waitFor(90, TimeUnit.SECONDS)) throw new IOException("vaqt tugadi");
+            int rc = process.exitValue();
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            try (InputStream in = new FileInputStream(out)) {
+                copy(in, bytes);
+            }
+            String s = new String(bytes.toByteArray(), StandardCharsets.UTF_8).trim();
+            if (rc != 0) {
+                String e = "";
+                try (InputStream in = new FileInputStream(errFile)) {
+                    ByteArrayOutputStream eb = new ByteArrayOutputStream();
+                    copy(in, eb);
+                    e = new String(eb.toByteArray(), StandardCharsets.UTF_8).trim();
+                } catch (IOException ignored) { }
+                if (e.length() > 120) e = e.substring(0, 120);
+                throw new IOException("dvigatel xatosi " + rc + (e.isEmpty() ? "" : ": " + e));
+            }
+            info += vad ? ", vad" : ", novad";
+            return s;
+        } finally {
+            process.destroy();
         }
     }
 

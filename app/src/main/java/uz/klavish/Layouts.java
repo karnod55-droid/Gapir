@@ -6,9 +6,9 @@ final class Layouts {
     // 0 - o'zbek lotin, 1 - o'zbek kirill, 2 - rus, 3 - ingliz
     static final String[][] ROWS = {
             {"q w e r t y u i o p", "a s d f g h j k l", "z x c v b n m"},
-            {"\u0439 \u0446 \u0443 \u043A \u0435 \u043D \u0433 \u0448 \u045E \u0437 \u0445 \u044A",
-                    "\u0444 \u049B \u0432 \u0430 \u043F \u0440 \u043E \u043B \u0434 \u0436 \u044D \u04B3",
-                    "\u044F \u0447 \u0441 \u043C \u0438 \u0442 \u044C \u0431 \u044E \u0493"},
+            {"\u0439 \u0446 \u0443 \u043A \u0435 \u043D \u0433 \u0448 \u045E \u0437 \u0445",
+                    "\u0444 \u049B \u0432 \u0430 \u043F \u0440 \u043E \u043B \u0434 \u0436 \u044D",
+                    "\u044F \u0447 \u0441 \u043C \u0438 \u0442 \u044A \u0431 \u044E"},
             {"\u0439 \u0446 \u0443 \u043A \u0435 \u043D \u0433 \u0448 \u0449 \u0437 \u0445 \u044A",
                     "\u0444 \u044B \u0432 \u0430 \u043F \u0440 \u043E \u043B \u0434 \u0436 \u044D",
                     "\u044F \u0447 \u0441 \u043C \u0438 \u0442 \u044C \u0431 \u044E"},
@@ -36,6 +36,9 @@ final class Layouts {
                 break;
             case 1:
                 if (ch.equals("\u0435")) return new String[]{"\u0451"};
+                if (ch.equals("\u0445")) return new String[]{"\u04B3"};
+                if (ch.equals("\u044A")) return new String[]{"\u044C"};
+                if (ch.equals("\u0433")) return new String[]{"\u0493"};
                 if (ch.equals("\u0448")) return new String[]{"\u0449"};
                 if (ch.equals("\u0438")) return new String[]{"\u044B"};
                 break;

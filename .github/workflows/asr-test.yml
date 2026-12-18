@@ -4,12 +4,14 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg qemu-user gcc-aarch64-linux-gnu
           git clone -q --depth 1 https://huggingface.co/inspirebek/tinyasr-uz-c99 engine
-          cp -r ci engine/ci
+          W=$PWD
           cd engine
+          cp -r $W/ci ci
           mkdir m
           B=https://huggingface.co
           curl -fsL -o m/uz.tzf $B/inspirebek/tinyasr-uz-c99-model/resolve/main/uz.tzf
