@@ -542,6 +542,7 @@ public class MainActivity extends Activity {
         }));
         dl.add(switchRow(0, str("d_prog"), null, Prefs.dialectProg(this), on -> Prefs.setDialectProg(this, on)));
         dl.add(switchRow(0, str("d_pron"), null, Prefs.dialectPron(this), on -> Prefs.setDialectPron(this, on)));
+        dl.add(switchRow(0, str("d_words"), null, Prefs.dialectWords(this), on -> Prefs.setDialectWords(this, on)));
         dl.add(row(R.drawable.ic_keyboard, str("d_custom"), str("d_custom_sub"), null, () -> {
             final EditText box = new EditText(this);
             box.setText(Prefs.dialectCustom(this));

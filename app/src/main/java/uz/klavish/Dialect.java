@@ -17,9 +17,9 @@ final class Dialect {
 
     // kelyapman -> kevomman, ishlayapti -> ishlavotti
     private static Pattern progLat() { return Pattern.compile(
-            "(?i)\\b([\\p{L}\u02BB\u02BC']*?)(l?)yap(man|san|ti|miz|siz|tilar)\\b"); }
+            "(?i)\\b([\\p{L}\u02BB\u02BC']*?)(l?)yap(man|san|ti|miz|sizlar|siz|tilar)\\b"); }
     private static Pattern progCyr() { return Pattern.compile(
-            "(?i)\\b(\\p{L}*?)(\u043B?)\u044F\u043F(\u043C\u0430\u043D|\u0441\u0430\u043D|\u0442\u0438|\u043C\u0438\u0437|\u0441\u0438\u0437|\u0442\u0438\u043B\u0430\u0440)\\b"); }
+            "(?i)\\b(\\p{L}*?)(\u043B?)\u044F\u043F(\u043C\u0430\u043D|\u0441\u0430\u043D|\u0442\u0438|\u043C\u0438\u0437|\u0441\u0438\u0437\u043B\u0430\u0440|\u0441\u0438\u0437|\u0442\u0438\u043B\u0430\u0440)\\b"); }
 
     static String apply(Context c, String s, String code) {
         try {
@@ -35,8 +35,39 @@ final class Dialect {
         if (!code.startsWith("uz")) return s;
         if (Prefs.dialectProg(c)) s = progressive(s, cyr);
         if (Prefs.dialectPron(c)) s = pronouns(s, cyr);
+        if (Prefs.dialectWords(c)) s = custom(s, cyr ? WORDS_CYR : WORDS_LAT);
         s = custom(s, Prefs.dialectCustom(c));
         return s;
+    }
+
+    /** Tayyor so'zlar: adabiy=sheva. Sodda boshlang'ich ro'yxat, kengaytirish mumkin. */
+    private static final String WORDS = "qanday=qanaqa\nshunday=shunaqa\nbunday=bunaqa\nunday=unaqa\n"
+            + "bo'ladi=bo'vadi\nkerak=kere\nnimadir=nimadur\nyaxshi=yahshi\nmenimcha=manimcha\nsenimcha=sanimcha";
+    private static final String WORDS_LAT = WORDS.replace("'", "\u02BB").replace("\u02BB", "'");
+    private static final String WORDS_CYR = toCyr(WORDS);
+
+    /** Lotin yozuvidagi ro'yxatni kirillga o'giradi (faqat shu ro'yxat uchun). */
+    private static String toCyr(String lat) {
+        String[][] m = {{"o'", "\u045E"}, {"g'", "\u0493"}, {"sh", "\u0448"}, {"ch", "\u0447"}, {"ya", "\u044F"},
+                {"yu", "\u044E"}, {"a", "\u0430"}, {"b", "\u0431"}, {"d", "\u0434"}, {"e", "\u0435"}, {"f", "\u0444"},
+                {"g", "\u0433"}, {"h", "\u04B3"}, {"i", "\u0438"}, {"j", "\u0436"}, {"k", "\u043A"}, {"l", "\u043B"},
+                {"m", "\u043C"}, {"n", "\u043D"}, {"o", "\u043E"}, {"p", "\u043F"}, {"q", "\u049B"}, {"r", "\u0440"},
+                {"s", "\u0441"}, {"t", "\u0442"}, {"u", "\u0443"}, {"v", "\u0432"}, {"x", "\u0445"}, {"y", "\u0439"},
+                {"z", "\u0437"}};
+        StringBuilder out = new StringBuilder();
+        int i = 0;
+        outer:
+        while (i < lat.length()) {
+            for (String[] r : m) {
+                if (lat.startsWith(r[0], i)) {
+                    out.append(r[1]);
+                    i += r[0].length();
+                    continue outer;
+                }
+            }
+            out.append(lat.charAt(i++));
+        }
+        return out.toString();
     }
 
     private static boolean isVowel(char ch, boolean cyr) {

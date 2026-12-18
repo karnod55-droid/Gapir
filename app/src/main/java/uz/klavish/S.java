@@ -96,8 +96,9 @@ final class S {
         a("v_follow", "Same as keyboard language", "Klaviatura tili bilan bir xil", "\u041A\u0430\u043A \u044F\u0437\u044B\u043A \u043A\u043B\u0430\u0432\u0438\u0430\u0442\u0443\u0440\u044B");
         a("d_on", "Tashkent dialect", "Toshkent shevasi", "Ташкентский диалект");
         a("d_on_sub", "Turn literary text into dialect (Uzbek only)", "Adabiy yozuvni sheva shakliga o'giradi (faqat o'zbekcha)", "Переводит литературный текст в диалект (только узбекский)");
-        a("d_prog", "kelyapman \u2192 kevomman", "kelyapman \u2192 kevomman, ishlayapti \u2192 ishlavotti", "келяпман → кевомман");
-        a("d_pron", "men/sen \u2192 man/san", "men/sen \u2192 man/san (menga \u2192 manga)", "мен/сен → ман/сан");
+        a("d_prog", "kelyapman \u2192 kevomman", "kelyapman \u2192 kevomman, ishlayapti \u2192 ishlavotti", "келяпман \u2192 кевомман");
+        a("d_pron", "men/sen \u2192 man/san", "men/sen \u2192 man/san (menga \u2192 manga)", "мен/сен \u2192 ман/сан");
+        a("d_words", "Ready-made words (qanday \u2192 qanaqa)", "Tayyor so'zlar (qanday \u2192 qanaqa, shunday \u2192 shunaqa)", "Готовые слова (qanday \u2192 qanaqa)");
         a("d_custom", "My own words", "Qo'shimcha so'zlar", "Свои слова");
         a("d_custom_sub", "One per line: literary=dialect", "Har qatorda bittadan: adabiy=sheva", "По одному в строке: литературное=диалект");
         a("d_hint", "For example:\nkeldi=keldi\nnima=nema", "Masalan:\nqanday=qanaqa\nbo'ladi=bo'vadi", "Например:\nqanday=qanaqa");

@@ -91,6 +91,8 @@ final class Prefs {
     static void setDialectProg(Context c, boolean v) { put(c, "dialectProg", v); }
     static boolean dialectPron(Context c) { return b(c, "dialectPron", true); }
     static void setDialectPron(Context c, boolean v) { put(c, "dialectPron", v); }
+    static boolean dialectWords(Context c) { return b(c, "dialectWords", true); }
+    static void setDialectWords(Context c, boolean v) { put(c, "dialectWords", v); }
     static String dialectCustom(Context c) { return sp(c).getString("dialectCustom", ""); }
     static void setDialectCustom(Context c, String v) { sp(c).edit().putString("dialectCustom", v).apply(); }
 
