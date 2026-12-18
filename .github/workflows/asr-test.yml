@@ -23,11 +23,12 @@ jobs:
             python3 -c "import wave,sys; d=open('$L.raw','rb').read(); w=wave.open('${L}16.wav','wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000); w.writeframes(d); w.close(); print('$L bytes', len(d))"
             xxd ${L}16.wav | head -3
           done
-          run() { echo "### $*"; "$@" 2>&1 | head -15; echo "exit=${PIPESTATUS[0]}"; }
-          run build/transcribe m/ru.tzf ru16.wav ru 4
-          run build/transcribe m/ru.tzf ru16.wav ru 4 --vad m/vad.onnx
-          run build/transcribe m/ru.tzf ru16.wav ru 4 --words
-          run build/transcribe m/ru.tzf en16.wav en 4
-          run build/transcribe m/uz.tzf en16.wav en 4
-          run build/transcribe m/uz.tzf en16.wav en 4 --vad m/vad.onnx
-          ls testdata 2>&1 | head; ls -l testdata/test 2>&1 | head -3
+          run() { echo "@@@ $*"; "$@" 2>&1 | head -15; echo "@@@ exit=${PIPESTATUS[0]}"; }
+          curl -fsL -o jfk.flac https://github.com/openai/whisper/raw/main/tests/jfk.flac
+          ffmpeg -loglevel error -y -i jfk.flac -ar 16000 -ac 1 -f s16le jfk.raw
+          python3 -c "import wave; d=open('jfk.raw','rb').read(); w=wave.open('jfk16.wav','wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000); w.writeframes(d); w.close(); print('jfk bytes', len(d))"
+          echo "@@@ golden"; head -c 600 testdata/golden-16883288687893089994.log; echo; head -c 400 testdata/golden-16883288687893089994.jsonl; echo
+          run build/transcribe m/ru.tzf jfk16.wav en 4
+          run build/transcribe m/ru.tzf jfk16.wav en 4 --vad m/vad.onnx
+          run build/transcribe m/uz.tzf jfk16.wav en 4 --vad m/vad.onnx
+          run build/transcribe m/ru.tzf ru16.wav ru 4 --vad m/vad.onnx --words
