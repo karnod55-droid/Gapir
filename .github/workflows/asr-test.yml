@@ -24,9 +24,9 @@ jobs:
           ls -l tx ta
           sudo apt-get install -y -qq clang lld 2>&1 | tail -1
           ffmpeg -loglevel error -y -i fl0.wav -ar 16000 -ac 1 -c:a pcm_s16le c0.wav
-          CL="clang --target=aarch64-linux-gnu --sysroot=/usr/aarch64-linux-gnu --gcc-toolchain=/usr -O3 -std=c99 -D_GNU_SOURCE -pthread -static -fuse-ld=lld"
-          $CL -march=armv8-a -o tcg $SRC -lm 2>&1 | grep -i error || true
-          $CL -march=armv8.2-a+dotprod -o tcd $SRC -lm 2>&1 | grep -i error || true
+          mk() { n=$1; shift; mkdir -p o_$n; for f in $SRC; do clang --target=aarch64-linux-gnu --sysroot=/usr/aarch64-linux-gnu --gcc-toolchain=/usr -O3 -std=c99 -D_GNU_SOURCE -pthread "$@" -c $f -o o_$n/$(basename $f).o 2>&1 | grep -i " error" || true; done; aarch64-linux-gnu-gcc -static -pthread -o $n o_$n/*.o -lm; }
+          mk tcg -march=armv8-a
+          mk tcd -march=armv8.2-a+dotprod
           aarch64-linux-gnu-gcc -O3 -static -march=armv8.2-a+dotprod -std=c99 -pthread -D_GNU_SOURCE -o tgd $SRC -lm 2>&1 | grep -i error || true
           ls -l tcg tcd tgd
           for b in tcg tcd tgd; do
