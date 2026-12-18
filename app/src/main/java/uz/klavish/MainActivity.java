@@ -523,6 +523,16 @@ public class MainActivity extends Activity {
         List<View> a = new ArrayList<>();
         a.add(switchRow(R.drawable.ic_mic, str("v_mic"), str("v_mic_sub"), Prefs.mic(this),
                 on -> Prefs.setMic(this, on)));
+        final String[] vn = new String[Prefs.LANG_NAMES.length + 1];
+        vn[0] = str("v_follow");
+        for (int k = 0; k < Prefs.LANG_NAMES.length; k++) vn[k + 1] = Prefs.LANG_NAMES[k];
+        int vl = Prefs.voiceLang(this);
+        a.add(row(R.drawable.ic_globe, str("v_lang"), vn[vl + 1], null, () ->
+                new AlertDialog.Builder(this).setTitle(str("v_lang")).setItems(vn, (dlg, which) -> {
+                    Prefs.setVoiceLang(this, which - 1);
+                    show(VOICE);
+                }).show()));
+        a.add(switchRow(R.drawable.ic_tune, str("v_beep"), str("v_beep_sub"), Prefs.beep(this), on -> Prefs.setBeep(this, on)));
         a.add(switchRow(0, str("v_space"), null, Prefs.spaceBefore(this), on -> Prefs.setSpaceBefore(this, on)));
         group(a);
 

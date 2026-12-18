@@ -79,6 +79,12 @@ final class Prefs {
     static int longDelay(Context c) { return i(c, "longDelay", 350); }
     static void setLongDelay(Context c, int v) { put(c, "longDelay", v); }
 
+    /** Ovozli yozish tili: -1 = klaviatura tiliga ergashadi, 0..3 = LANG_IDS indeksi. */
+    static int voiceLang(Context c) { return i(c, "voiceLang", -1); }
+    static void setVoiceLang(Context c, int v) { put(c, "voiceLang", v); }
+    static boolean beep(Context c) { return b(c, "beep", true); }
+    static void setBeep(Context c, boolean v) { put(c, "beep", v); }
+
     static boolean mic(Context c) { return b(c, "mic", true); }
     static void setMic(Context c, boolean v) { put(c, "mic", v); }
 

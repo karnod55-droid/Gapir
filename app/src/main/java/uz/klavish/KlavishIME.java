@@ -946,7 +946,7 @@ public class KlavishIME extends InputMethodService {
                     feedback();
                     int st = dictation.state();
                     if (st == Dictation.LISTENING) {
-                        dictation.stop();
+                        stopDictation();
                         ignore = true;
                     } else if (st == Dictation.IDLE) {
                         ignore = !startDictation();
@@ -958,7 +958,7 @@ public class KlavishIME extends InputMethodService {
                     // Uzoq ushlab turilsa: qo'yib yuborilganda to'xtaydi. Qisqa bosilsa: yana bosguncha davom etadi.
                     if (!ignore && SystemClock.uptimeMillis() - down > 600
                             && dictation.state() == Dictation.LISTENING) {
-                        dictation.stop();
+                        stopDictation();
                     }
                     return true;
                 default:
@@ -969,8 +969,13 @@ public class KlavishIME extends InputMethodService {
 
     private void toggleDictation() {
         int st = dictation.state();
-        if (st == Dictation.LISTENING) dictation.stop();
+        if (st == Dictation.LISTENING) { stopDictation(); }
         else if (st == Dictation.IDLE) startDictation();
+    }
+
+    private void stopDictation() {
+        if (Prefs.beep(this)) Beep.play(false);
+        dictation.stop();
     }
 
     private boolean startDictation() {
@@ -980,7 +985,16 @@ public class KlavishIME extends InputMethodService {
             requestHideSelf(0);
             return false;
         }
-        dictation.start(Layouts.ASR_MODEL[lang], Layouts.ASR[lang]);
+        int vl = Prefs.voiceLang(this);
+        final int dl = vl >= 0 && vl < Layouts.ASR.length ? vl : lang;
+        if (Prefs.beep(this)) {
+            Beep.play(true);
+            main.postDelayed(() -> {
+                if (dictation.state() == Dictation.IDLE) dictation.start(Layouts.ASR_MODEL[dl], Layouts.ASR[dl]);
+            }, 170);
+            return true;
+        }
+        dictation.start(Layouts.ASR_MODEL[dl], Layouts.ASR[dl]);
         return dictation.state() == Dictation.LISTENING;
     }
 
