@@ -22,13 +22,9 @@ jobs:
           gcc -O2 -std=c99 -pthread -D_GNU_SOURCE -o tx $SRC -lm 2>&1 | grep -i error || true
           aarch64-linux-gnu-gcc -O2 -static -std=c99 -pthread -D_GNU_SOURCE -o ta $SRC -lm 2>&1 | grep -i error || true
           ls -l tx ta
-          sudo apt-get install -y -qq clang lld 2>&1 | tail -1
-          ffmpeg -loglevel error -y -i fl0.wav -ar 16000 -ac 1 -c:a pcm_s16le c0.wav
-          mk() { n=$1; shift; mkdir -p o_$n; for f in $SRC; do clang --target=aarch64-linux-gnu --sysroot=/usr/aarch64-linux-gnu --gcc-toolchain=/usr -O3 -std=c99 -D_GNU_SOURCE -pthread "$@" -c $f -o o_$n/$(basename $f).o 2>&1 | grep -i " error" || true; done; aarch64-linux-gnu-gcc -static -pthread -o $n o_$n/*.o -lm; }
-          mk tcg -march=armv8-a
-          mk tcd -march=armv8.2-a+dotprod
           aarch64-linux-gnu-gcc -O3 -static -march=armv8.2-a+dotprod -std=c99 -pthread -D_GNU_SOURCE -o tgd $SRC -lm 2>&1 | grep -i error || true
-          ls -l tcg tcd tgd
-          for b in tcg tcd tgd; do
-            echo "== $b generic cpu"; qemu-aarch64 -cpu max ./$b m/uz.tzf c0.wav uz-Latn 4 --vad m/vad.onnx 2>&1 | head -c 300
-          done
+          ffmpeg -loglevel error -y -i fl0.wav -ar 16000 -ac 1 -c:a pcm_s16le c0.wav
+          ffmpeg -loglevel error -y -i fl2.wav -ar 16000 -ac 1 -c:a pcm_s16le c2.wav
+          for L in uz-Cyrl uz-Latin-Russian; do for c in c0 c2; do
+            echo "== $L $c"; qemu-aarch64 -cpu max ./tgd m/uz.tzf $c.wav $L 4 --vad m/vad.onnx 2>&1 | head -c 300
+          done; done
