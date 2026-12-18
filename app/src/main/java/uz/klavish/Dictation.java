@@ -127,7 +127,7 @@ final class Dictation {
                 err = S.g(ctx, "nospeech") + " (" + info + ")";
                 text = null;
             }
-        } catch (Exception e) {
+        } catch (Throwable e) {
             Log.e("Klavish", "transcribe", e);
             err = S.g(ctx, "err") + ": " + e.getMessage();
         }

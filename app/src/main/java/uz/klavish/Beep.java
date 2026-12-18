@@ -39,6 +39,6 @@ final class Beep {
                 @Override public void onPeriodicNotification(AudioTrack t) { }
             });
             tr.play();
-        } catch (Exception ignored) { }
+        } catch (Throwable ignored) { }
     }
 }

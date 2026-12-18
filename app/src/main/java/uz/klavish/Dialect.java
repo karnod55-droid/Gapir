@@ -16,12 +16,20 @@ final class Dialect {
     private static final String V_CYR = "\u0430\u0435\u0438\u043E\u0443\u045E\u044D\u044F\u044E";
 
     // kelyapman -> kevomman, ishlayapti -> ishlavotti
-    private static final Pattern PROG_LAT = Pattern.compile(
-            "(?iU)\\b([\\p{L}\u02BB\u02BC']*?)(l?)yap(man|san|ti|miz|siz|tilar)\\b");
-    private static final Pattern PROG_CYR = Pattern.compile(
-            "(?iU)\\b(\\p{L}*?)(\u043B?)\u044F\u043F(\u043C\u0430\u043D|\u0441\u0430\u043D|\u0442\u0438|\u043C\u0438\u0437|\u0441\u0438\u0437|\u0442\u0438\u043B\u0430\u0440)\\b");
+    private static Pattern progLat() { return Pattern.compile(
+            "(?i)\\b([\\p{L}\u02BB\u02BC']*?)(l?)yap(man|san|ti|miz|siz|tilar)\\b"); }
+    private static Pattern progCyr() { return Pattern.compile(
+            "(?i)\\b(\\p{L}*?)(\u043B?)\u044F\u043F(\u043C\u0430\u043D|\u0441\u0430\u043D|\u0442\u0438|\u043C\u0438\u0437|\u0441\u0438\u0437|\u0442\u0438\u043B\u0430\u0440)\\b"); }
 
     static String apply(Context c, String s, String code) {
+        try {
+            return applyUnsafe(c, s, code);
+        } catch (Throwable t) {
+            return s;
+        }
+    }
+
+    private static String applyUnsafe(Context c, String s, String code) {
         if (s == null || s.isEmpty() || !Prefs.dialect(c)) return s;
         boolean cyr = code.equals("uz-Cyrl");
         if (!code.startsWith("uz")) return s;
@@ -36,7 +44,7 @@ final class Dialect {
     }
 
     private static String progressive(String s, boolean cyr) {
-        Matcher m = (cyr ? PROG_CYR : PROG_LAT).matcher(s);
+        Matcher m = (cyr ? progCyr() : progLat()).matcher(s);
         StringBuffer out = new StringBuffer();
         while (m.find()) {
             String stem = m.group(1), l = m.group(2), end = m.group(3).toLowerCase();
@@ -80,7 +88,7 @@ final class Dialect {
     }
 
     private static String word(String s, String from, String to) {
-        Matcher m = Pattern.compile("(?iu)(?<![\\p{L}\u02BB\u02BC'])" + Pattern.quote(from) + "(?![\\p{L}\u02BB\u02BC'])").matcher(s);
+        Matcher m = Pattern.compile("(?i)(?<![\\p{L}\u02BB\u02BC'])" + Pattern.quote(from) + "(?![\\p{L}\u02BB\u02BC'])").matcher(s);
         StringBuffer out = new StringBuffer();
         while (m.find()) {
             String r = Character.isUpperCase(m.group().charAt(0)) ? cap(to) : to;
