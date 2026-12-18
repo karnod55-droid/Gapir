@@ -974,8 +974,9 @@ public class KlavishIME extends InputMethodService {
     }
 
     private void stopDictation() {
-        if (Prefs.beep(this)) Beep.play(false);
         dictation.stop();
+        // tugash signali yozib olish to'xtagandan keyin chiqadi, shunda yozuvga aralashmaydi
+        if (Prefs.beep(this)) main.postDelayed(() -> Beep.play(false), 200);
     }
 
     private boolean startDictation() {
