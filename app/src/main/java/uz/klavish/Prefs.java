@@ -85,6 +85,15 @@ final class Prefs {
     static boolean beep(Context c) { return b(c, "beep", true); }
     static void setBeep(Context c, boolean v) { put(c, "beep", v); }
 
+    static boolean dialect(Context c) { return b(c, "dialect", false); }
+    static void setDialect(Context c, boolean v) { put(c, "dialect", v); }
+    static boolean dialectProg(Context c) { return b(c, "dialectProg", true); }
+    static void setDialectProg(Context c, boolean v) { put(c, "dialectProg", v); }
+    static boolean dialectPron(Context c) { return b(c, "dialectPron", true); }
+    static void setDialectPron(Context c, boolean v) { put(c, "dialectPron", v); }
+    static String dialectCustom(Context c) { return sp(c).getString("dialectCustom", ""); }
+    static void setDialectCustom(Context c, String v) { sp(c).edit().putString("dialectCustom", v).apply(); }
+
     static boolean mic(Context c) { return b(c, "mic", true); }
     static void setMic(Context c, boolean v) { put(c, "mic", v); }
 

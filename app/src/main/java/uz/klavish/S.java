@@ -94,6 +94,14 @@ final class S {
         a("v_mic_sub", "Show the voice typing button on the keyboard", "Klaviaturada ovozli yozish tugmasini ko'rsatish", "\u041F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C \u043A\u043D\u043E\u043F\u043A\u0443 \u0433\u043E\u043B\u043E\u0441\u043E\u0432\u043E\u0433\u043E \u0432\u0432\u043E\u0434\u0430");
         a("v_lang", "Dictation language", "Ovozli yozish tili", "\u042F\u0437\u044B\u043A \u0433\u043E\u043B\u043E\u0441\u043E\u0432\u043E\u0433\u043E \u0432\u0432\u043E\u0434\u0430");
         a("v_follow", "Same as keyboard language", "Klaviatura tili bilan bir xil", "\u041A\u0430\u043A \u044F\u0437\u044B\u043A \u043A\u043B\u0430\u0432\u0438\u0430\u0442\u0443\u0440\u044B");
+        a("d_on", "Tashkent dialect", "Toshkent shevasi", "Ташкентский диалект");
+        a("d_on_sub", "Turn literary text into dialect (Uzbek only)", "Adabiy yozuvni sheva shakliga o'giradi (faqat o'zbekcha)", "Переводит литературный текст в диалект (только узбекский)");
+        a("d_prog", "kelyapman \u2192 kevomman", "kelyapman \u2192 kevomman, ishlayapti \u2192 ishlavotti", "келяпман → кевомман");
+        a("d_pron", "men/sen \u2192 man/san", "men/sen \u2192 man/san (menga \u2192 manga)", "мен/сен → ман/сан");
+        a("d_custom", "My own words", "Qo'shimcha so'zlar", "Свои слова");
+        a("d_custom_sub", "One per line: literary=dialect", "Har qatorda bittadan: adabiy=sheva", "По одному в строке: литературное=диалект");
+        a("d_hint", "For example:\nkeldi=keldi\nnima=nema", "Masalan:\nqanday=qanaqa\nbo'ladi=bo'vadi", "Например:\nqanday=qanaqa");
+        a("ok", "Save", "Saqlash", "Сохранить");
         a("v_beep", "Start and end sound", "Boshlanish va tugash signali", "\u0417\u0432\u0443\u043A \u043D\u0430\u0447\u0430\u043B\u0430 \u0438 \u043A\u043E\u043D\u0446\u0430");
         a("v_beep_sub", "Short beep when the mic starts and stops", "Mikrofon yoqilganda va o'chganda qisqa signal", "\u041A\u043E\u0440\u043E\u0442\u043A\u0438\u0439 \u0441\u0438\u0433\u043D\u0430\u043B \u043F\u0440\u0438 \u0432\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0438 \u0438 \u043E\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0435");
         a("v_space", "Space before dictated text", "Gapirilgan matn oldidan probel", "\u041F\u0440\u043E\u0431\u0435\u043B \u043F\u0435\u0440\u0435\u0434 \u043D\u0430\u0434\u0438\u043A\u0442\u043E\u0432\u0430\u043D\u043D\u044B\u043C \u0442\u0435\u043A\u0441\u0442\u043E\u043C");

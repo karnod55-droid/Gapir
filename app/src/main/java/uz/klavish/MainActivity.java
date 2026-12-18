@@ -536,6 +536,24 @@ public class MainActivity extends Activity {
         a.add(switchRow(0, str("v_space"), null, Prefs.spaceBefore(this), on -> Prefs.setSpaceBefore(this, on)));
         group(a);
 
+        List<View> dl = new ArrayList<>();
+        dl.add(switchRow(R.drawable.ic_tune, str("d_on"), str("d_on_sub"), Prefs.dialect(this), on -> {
+            Prefs.setDialect(this, on);
+        }));
+        dl.add(switchRow(0, str("d_prog"), null, Prefs.dialectProg(this), on -> Prefs.setDialectProg(this, on)));
+        dl.add(switchRow(0, str("d_pron"), null, Prefs.dialectPron(this), on -> Prefs.setDialectPron(this, on)));
+        dl.add(row(R.drawable.ic_keyboard, str("d_custom"), str("d_custom_sub"), null, () -> {
+            final EditText box = new EditText(this);
+            box.setText(Prefs.dialectCustom(this));
+            box.setHint(str("d_hint"));
+            box.setMinLines(5);
+            box.setGravity(Gravity.TOP);
+            new AlertDialog.Builder(this).setTitle(str("d_custom")).setView(box)
+                    .setPositiveButton(str("ok"), (dlg, w) -> Prefs.setDialectCustom(this, box.getText().toString()))
+                    .setNegativeButton(android.R.string.cancel, null).show();
+        }));
+        group(dl);
+
         List<View> b = new ArrayList<>();
         b.add(row(R.drawable.ic_globe, str("v_langs"), str("v_langs_sub"), null, null));
         b.add(row(R.drawable.ic_info, str("v_howto"), str("v_howto_sub"), null, null));

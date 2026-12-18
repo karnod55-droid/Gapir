@@ -194,6 +194,7 @@ final class Dictation {
             }
             String s = new String(bytes.toByteArray(), StandardCharsets.UTF_8);
             if (code.equals("uz-Latn")) s = latin(s);
+            s = Dialect.apply(ctx, s, code);
             return s.replaceAll("\\s+", " ").trim();
         } finally {
             process.destroy();
